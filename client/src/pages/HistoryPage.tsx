@@ -78,7 +78,7 @@ export function HistoryPage() {
               return (
                 <li
                   key={event.id}
-                  className="flex flex-col gap-3 p-4 transition-colors hover:bg-[#F8FAFC]/80 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                  className="flex flex-col gap-3 p-4 transition-colors hover:bg-[#EEF2FF]/75 dark:hover:bg-[#1E293B] sm:flex-row sm:items-center sm:justify-between sm:px-6"
                 >
                   <div className="flex items-start gap-3.5">
                     <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#635BFF]/10 text-[#635BFF]">

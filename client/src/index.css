@@ -73,8 +73,14 @@ html.dark .placeholder\:text-\[\#64748B\]::placeholder {
 }
 
 html.dark .hover\:bg-\[\#F8FAFC\]:hover,
-html.dark .hover\:bg-\[\#F1F5F9\]:hover {
+html.dark .hover\:bg-\[\#F8FAFC\]\/80:hover,
+html.dark .hover\:bg-\[\#F1F5F9\]:hover,
+html.dark .hover\:bg-white:hover {
   background-color: #1e293b;
+}
+
+html.dark .hover\:border-\[\#E5E7EB\]:hover {
+  border-color: #334155;
 }
 
 html.dark .hover\:text-\[\#111827\]:hover {

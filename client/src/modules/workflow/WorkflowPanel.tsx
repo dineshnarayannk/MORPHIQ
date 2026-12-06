@@ -11,7 +11,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -65,6 +65,7 @@ export function WorkflowPanel() {
   const [workflowFeedback, setWorkflowFeedback] = useState<
     'helpful' | 'not_helpful' | null
   >(null)
+  const drawerBodyRef = useRef<HTMLDivElement>(null)
 
   const isFavoriteTemplate = Boolean(
     activeWorkflow &&
@@ -176,6 +177,9 @@ export function WorkflowPanel() {
           description: result.feedbackMessage,
           tone: 'success',
         })
+        if (result.workflow.status === 'completed') {
+          setWorkflowDrawerOpen(false)
+        }
       }
     } catch (error) {
       const message =
@@ -197,6 +201,36 @@ export function WorkflowPanel() {
 
   const isWorkflowActive =
     activeWorkflow?.status === 'running' || activeWorkflow?.status === 'failed'
+  const activeWorkflowId = activeWorkflow?.id
+  const activeWorkflowStatus = activeWorkflow?.status
+  const activeStepIndex = activeWorkflow?.currentStepIndex
+
+  useEffect(() => {
+    if (
+      !workflowDrawerOpen ||
+      (activeWorkflowStatus !== 'running' && activeWorkflowStatus !== 'failed')
+    ) {
+      return
+    }
+    const container = drawerBodyRef.current
+    if (!container) return
+
+    const rafId = window.requestAnimationFrame(() => {
+      const activeStepElement = container.querySelector<HTMLElement>(
+        '[data-active-workflow-step="true"]',
+      )
+      activeStepElement?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    })
+    return () => window.cancelAnimationFrame(rafId)
+  }, [
+    workflowDrawerOpen,
+    activeWorkflowId,
+    activeWorkflowStatus,
+    activeStepIndex,
+  ])
 
   return (
     <>
@@ -249,7 +283,7 @@ export function WorkflowPanel() {
           </div>
 
           {/* Drawer Body */}
-          <div className="flex-1 overflow-y-auto p-5">
+          <div ref={drawerBodyRef} className="flex-1 overflow-y-auto p-5">
             {!activeWorkflow ? (
               <EmptyState
                 title="No active workflow"
@@ -389,16 +423,25 @@ export function WorkflowPanel() {
                 {/* Steps List */}
                 <div className="space-y-2.5">
                   {activeWorkflow.steps.map((step, index) => (
-                    <WorkflowStep
+                    <div
                       key={step.id}
-                      step={step}
-                      index={index}
-                      isCurrent={index === activeWorkflow.currentStepIndex}
-                      isWorkflowActive={Boolean(isWorkflowActive)}
-                      executing={workflowExecuting}
-                      onExecute={(targetStep) => void runStep(targetStep, false)}
-                      onSkip={skipActiveWorkflowStep}
-                    />
+                      data-active-workflow-step={
+                        Boolean(isWorkflowActive) &&
+                        index === activeWorkflow.currentStepIndex
+                          ? 'true'
+                          : undefined
+                      }
+                    >
+                      <WorkflowStep
+                        step={step}
+                        index={index}
+                        isCurrent={index === activeWorkflow.currentStepIndex}
+                        isWorkflowActive={Boolean(isWorkflowActive)}
+                        executing={workflowExecuting}
+                        onExecute={(targetStep) => void runStep(targetStep, false)}
+                        onSkip={skipActiveWorkflowStep}
+                      />
+                    </div>
                   ))}
                 </div>
               </div>

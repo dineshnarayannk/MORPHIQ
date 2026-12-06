@@ -114,7 +114,7 @@ export function DataTable<T>({
               {data.map((row) => (
                 <tr
                   key={getRowKey(row)}
-                  className="transition-colors hover:bg-[#F8FAFC]/80"
+                  className="transition-colors hover:bg-[#EEF2FF]/75 dark:hover:bg-[#1E293B]"
                 >
                   {columns.map((column) => (
                     <td
