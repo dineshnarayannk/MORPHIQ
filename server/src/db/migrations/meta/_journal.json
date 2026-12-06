@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1796464819199,
+      "tag": "0000_far_shinko_yamashiro",
+      "breakpoints": true
+    }
+  ]
+}

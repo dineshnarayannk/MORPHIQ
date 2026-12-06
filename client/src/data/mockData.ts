@@ -1,0 +1,252 @@
+import {
+  BarChart3,
+  Clock,
+  CreditCard,
+  FileText,
+  FolderKanban,
+  LayoutDashboard,
+  Settings,
+  UserCheck,
+  Users,
+} from 'lucide-react'
+import type {
+  HistoryEvent,
+  NavItem,
+  NotificationItem,
+  QuickActionItem,
+  WorkspaceItem,
+} from '@/types'
+
+export const NAV_ITEMS: NavItem[] = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    path: '/',
+    icon: LayoutDashboard,
+    description: 'Executive summary and intent workspace',
+  },
+  {
+    id: 'workspaces',
+    label: 'Workspaces',
+    path: '/workspaces',
+    icon: FolderKanban,
+    description: 'Organized domain views and collaborative spaces',
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    path: '/analytics',
+    icon: BarChart3,
+    description: 'Revenue trends, volume, and segment performance',
+  },
+  {
+    id: 'customers',
+    label: 'Customers',
+    path: '/customers',
+    icon: Users,
+    description: 'Account directory, tiers, and lifetime value',
+  },
+  {
+    id: 'transactions',
+    label: 'Transactions',
+    path: '/transactions',
+    icon: CreditCard,
+    description: 'Payments ledger and settlement statuses',
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    path: '/employees',
+    icon: UserCheck,
+    description: 'Team roster, departments, and capacity',
+  },
+  {
+    id: 'reports',
+    label: 'Reports',
+    path: '/reports',
+    icon: FileText,
+    description: 'Scheduled digests and exportable summaries',
+  },
+  {
+    id: 'history',
+    label: 'History',
+    path: '/history',
+    icon: Clock,
+    description: 'Audit trail of workspace actions and intents',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    path: '/settings',
+    icon: Settings,
+    description: 'Profile, appearance, and alert preferences',
+  },
+]
+
+export const INTENT_SUGGESTIONS: string[] = [
+  'Analyze monthly sales',
+  'Find top-performing customers',
+  'Review employee performance',
+  'Generate a business report',
+]
+
+export const QUICK_ACTIONS: QuickActionItem[] = [
+  {
+    id: 'qa-analytics',
+    title: 'View Analytics',
+    description: 'Explore revenue velocity and transaction trends',
+    path: '/analytics',
+    icon: BarChart3,
+  },
+  {
+    id: 'qa-customers',
+    title: 'Manage Customers',
+    description: 'Review accounts, segments, and recent signups',
+    path: '/customers',
+    icon: Users,
+  },
+  {
+    id: 'qa-transactions',
+    title: 'View Transactions',
+    description: 'Audit payment settlements and pending entries',
+    path: '/transactions',
+    icon: CreditCard,
+  },
+  {
+    id: 'qa-reports',
+    title: 'Generate Reports',
+    description: 'Access structured summaries and create reports',
+    path: '/reports',
+    icon: FileText,
+  },
+]
+
+export const WORKSPACES_DATA: WorkspaceItem[] = [
+  {
+    id: 'ws-1',
+    name: 'Revenue Operations HQ',
+    category: 'Finance & Sales',
+    description: 'Monitors monthly recurring revenue, pipeline conversion, and enterprise renewals.',
+    status: 'Active',
+    membersCount: 12,
+    lastUpdated: 'Updated 15 mins ago',
+    accentColor: '#635BFF',
+  },
+  {
+    id: 'ws-2',
+    name: 'Customer Retention Pulse',
+    category: 'Customer Success',
+    description: 'Tracks account health scores, onboarding milestones, and expansion signals.',
+    status: 'Active',
+    membersCount: 8,
+    lastUpdated: 'Updated 1 hour ago',
+    accentColor: '#0EA5E9',
+  },
+  {
+    id: 'ws-3',
+    name: 'Q4 Settlement Audit',
+    category: 'Compliance',
+    description: 'Dedicated workspace for reconciling UPI, card, and bank transfer settlements.',
+    status: 'Active',
+    membersCount: 5,
+    lastUpdated: 'Updated 3 hours ago',
+    accentColor: '#10B981',
+  },
+  {
+    id: 'ws-4',
+    name: 'People & Capacity Planner',
+    category: 'Human Resources',
+    description: 'Reviews headcount distribution, regional coverage, and quarterly evaluations.',
+    status: 'Draft',
+    membersCount: 4,
+    lastUpdated: 'Updated yesterday',
+    accentColor: '#F59E0B',
+  },
+  {
+    id: 'ws-5',
+    name: 'Executive Board Pack',
+    category: 'Leadership',
+    description: 'Consolidated KPIs, margin summaries, and strategic highlights for monthly review.',
+    status: 'Active',
+    membersCount: 6,
+    lastUpdated: 'Updated 2 days ago',
+    accentColor: '#635BFF',
+  },
+  {
+    id: 'ws-6',
+    name: 'FY25 Archive Workspace',
+    category: 'Historical',
+    description: 'Read-only baseline metrics and historical snapshots from the previous fiscal cycle.',
+    status: 'Archived',
+    membersCount: 3,
+    lastUpdated: 'Updated Nov 18',
+    accentColor: '#64748B',
+  },
+]
+
+export const HISTORY_EVENTS: HistoryEvent[] = [
+  {
+    id: 'hist-1',
+    category: 'Workspace',
+    action: 'Opened Revenue Operations HQ',
+    detail: 'Reviewed Q4 recurring revenue targets and enterprise account list.',
+    timestamp: 'Today, 2:10 PM',
+    actor: 'Dinesh Narayan',
+  },
+  {
+    id: 'hist-2',
+    category: 'Report',
+    action: 'Generated Q4 Monthly Revenue & Margin Summary',
+    detail: 'Compiled INR revenue snapshot across Enterprise, Business, and Individual accounts.',
+    timestamp: 'Today, 9:05 AM',
+    actor: 'Amitabh Joshi',
+  },
+  {
+    id: 'hist-3',
+    category: 'Intent',
+    action: 'Drafted workspace intent query',
+    detail: 'Prepared prompt: "Analyze this month\'s sales and identify top customers."',
+    timestamp: 'Yesterday, 6:42 PM',
+    actor: 'Dinesh Narayan',
+  },
+  {
+    id: 'hist-4',
+    category: 'System',
+    action: 'Connected Phase 3 Business Data APIs',
+    detail: 'Enabled live backend endpoints for customers, transactions, employees, and reports.',
+    timestamp: 'Yesterday, 4:15 PM',
+    actor: 'System',
+  },
+  {
+    id: 'hist-5',
+    category: 'Workspace',
+    action: 'Created Q4 Settlement Audit view',
+    detail: 'Added 5 team members to reconcile payment gateway settlements.',
+    timestamp: '03 Dec 2026, 11:20 AM',
+    actor: 'Neha Verma',
+  },
+]
+
+export const NOTIFICATIONS_DATA: NotificationItem[] = [
+  {
+    id: 'notif-1',
+    title: 'Business Data APIs Live',
+    description: 'Dashboard KPIs and tables are now synchronized with backend REST APIs.',
+    time: 'Just now',
+    unread: true,
+  },
+  {
+    id: 'notif-2',
+    title: 'New Enterprise Signup',
+    description: 'Indus Mobility Systems registered under Enterprise tier.',
+    time: '1h ago',
+    unread: true,
+  },
+  {
+    id: 'notif-3',
+    title: 'Report Ready for Review',
+    description: 'Q4 Monthly Revenue & Margin Summary is available in Reports.',
+    time: '5h ago',
+    unread: false,
+  },
+]

@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color: #111827;
+  background-color: #f8fafc;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #f8fafc;
+  color: #111827;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Global Dark Theme Surfaces & Typography */
+html.dark,
+html.dark body {
+  background-color: #0b1120;
+  color: #f8fafc;
+  color-scheme: dark;
+}
+
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#F8FAFC\]\/90,
+html.dark .bg-\[\#F8FAFC\]\/80,
+html.dark .bg-\[\#F8FAFC\]\/70,
+html.dark .bg-\[\#F8FAFC\]\/60 {
+  background-color: #0b1120;
+}
+
+html.dark .bg-\[\#F1F5F9\] {
+  background-color: #1e293b;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .focus\:bg-white:focus {
+  background-color: #111827;
+}
+
+html.dark .border-\[\#E5E7EB\],
+html.dark .divide-\[\#E5E7EB\] > :not(:last-child) {
+  border-color: #1f2937;
+}
+
+html.dark .text-\[\#111827\] {
+  color: #f8fafc;
+}
+
+html.dark .text-\[\#64748B\] {
+  color: #94a3b8;
+}
+
+html.dark .placeholder\:text-\[\#64748B\]::placeholder {
+  color: #64748b;
+}
+
+html.dark .hover\:bg-\[\#F8FAFC\]:hover,
+html.dark .hover\:bg-\[\#F1F5F9\]:hover {
+  background-color: #1e293b;
+}
+
+html.dark .hover\:text-\[\#111827\]:hover {
+  color: #f8fafc;
+}
+
+/* Secondary / Dark solid buttons remain crisp on dark surfaces */
+html.dark .bg-\[\#111827\] {
+  background-color: #334155;
+}
+
+html.dark .hover\:bg-\[\#1F2937\]:hover {
+  background-color: #475569;
+}
+
+/* Status badges & alert banners in dark mode */
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+html.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.32);
+}
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+  color: #34d399;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.34);
+}
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #fbbf24;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/80,
+html.dark .hover\:bg-rose-50:hover {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+html.dark .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.34);
+}
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800 {
+  color: #fb7185;
+}
+
+html.dark .bg-indigo-50 {
+  background-color: rgba(99, 91, 255, 0.16);
+}
+html.dark .border-indigo-200 {
+  border-color: rgba(99, 91, 255, 0.35);
+}
+html.dark .text-indigo-700 {
+  color: #a5b4fc;
+}
+
+/* Recharts dark theme legibility */
+html.dark .recharts-cartesian-grid line {
+  stroke: #1f2937;
+}
+
+html.dark .recharts-cartesian-axis-tick-value,
+html.dark .recharts-legend-item-text {
+  fill: #94a3b8;
+  color: #94a3b8;
+}
+
+html.dark .recharts-default-tooltip {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html.dark .recharts-tooltip-cursor {
+  fill: rgba(148, 163, 184, 0.12) !important;
+  stroke: #334155 !important;
+}
+
+html.dark .recharts-tooltip-item,
+html.dark .recharts-tooltip-label {
+  color: #f8fafc !important;
+}
