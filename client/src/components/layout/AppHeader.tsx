@@ -1,7 +1,6 @@
 import {
   Bell,
   ChevronDown,
-  ChevronRight,
   Clock,
   Menu,
   Moon,
@@ -13,14 +12,13 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { NAV_ITEMS, NOTIFICATIONS_DATA } from '@/data/mockData'
 import { cn } from '@/lib/utils'
 import { useWorkspaceStore } from '@/store/workspaceStore'
 import type { NotificationItem } from '@/types'
 
 export function AppHeader() {
-  const location = useLocation()
   const navigate = useNavigate()
   const {
     setMobileNavOpen,
@@ -49,16 +47,6 @@ export function AppHeader() {
   const notificationsRef = useRef<HTMLDivElement>(null)
   const profileRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLDivElement>(null)
-
-  const currentNavItem = useMemo(() => {
-    return (
-      NAV_ITEMS.find((item) =>
-        item.path === '/'
-          ? location.pathname === '/'
-          : location.pathname.startsWith(item.path),
-      ) ?? NAV_ITEMS[0]
-    )
-  }, [location.pathname])
 
   const unreadCount = useMemo(
     () => notifications.filter((item) => item.unread).length,
@@ -114,7 +102,7 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
-      {/* Left: Mobile trigger + Breadcrumb & Page Title */}
+      {/* Left: Mobile navigation trigger */}
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -124,19 +112,6 @@ export function AppHeader() {
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
         </button>
-
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-            <span className="font-medium text-[#64748B]">MORPHIQ</span>
-            <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate font-medium text-[#635BFF]">
-              {currentNavItem.label}
-            </span>
-          </div>
-          <p className="truncate text-sm font-semibold text-[#111827]">
-            {currentNavItem.label}
-          </p>
-        </div>
       </div>
 
       {/* Right: Search + Workflow + Notifications + Profile */}

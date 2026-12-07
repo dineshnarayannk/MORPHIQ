@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react'
+import { PanelLeft, Sparkles, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { NAV_ITEMS } from '@/data/mockData'
 import { cn } from '@/lib/utils'
@@ -26,35 +26,67 @@ export function AppSidebar() {
             collapsed ? 'justify-center px-2' : 'justify-between px-4',
           )}
         >
-          <NavLink
-            to="/"
-            onClick={closeMobileNav}
-            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]/40"
-          >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#635BFF] text-white shadow-xs">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            </div>
-            {!collapsed && (
-              <div className="flex flex-col">
-                <span className="text-sm font-bold tracking-tight text-[#111827]">
-                  MORPHIQ
-                </span>
-                <span className="text-[10px] font-medium tracking-wide text-[#64748B]">
-                  Intelligent Workspace
-                </span>
-              </div>
-            )}
-          </NavLink>
-
-          {isMobile && (
+          {collapsed ? (
             <button
               type="button"
-              onClick={closeMobileNav}
-              aria-label="Close navigation menu"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#F8FAFC] hover:text-[#111827]"
+              onClick={toggleSidebar}
+              aria-label="Toggle sidebar"
+              className="group/toggle relative flex h-9 w-9 cursor-ew-resize items-center justify-center rounded-lg transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]/40"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#635BFF] text-white shadow-xs transition-opacity duration-150 group-hover/toggle:hidden group-focus-visible/toggle:hidden">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="hidden h-8 w-8 items-center justify-center rounded-lg text-[#111827] group-hover/toggle:flex group-focus-visible/toggle:flex">
+                <PanelLeft className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span
+                role="tooltip"
+                className="pointer-events-none fixed left-[76px] z-50 hidden rounded-md border border-[#E5E7EB] bg-[#111827] px-2.5 py-1 text-xs font-medium text-white shadow-md whitespace-nowrap group-hover/toggle:block group-focus-visible/toggle:block"
+              >
+                Toggle sidebar
+              </span>
             </button>
+          ) : (
+            <>
+              <NavLink
+                to="/"
+                onClick={closeMobileNav}
+                className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]/40"
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#635BFF] text-white shadow-xs">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-sm font-bold tracking-tight text-[#111827]">
+                    MORPHIQ
+                  </span>
+                  <span className="text-[10px] font-medium tracking-wide text-[#64748B]">
+                    Intelligent Workspace
+                  </span>
+                </div>
+              </NavLink>
+
+              {!isMobile ? (
+                <button
+                  type="button"
+                  onClick={toggleSidebar}
+                  aria-label="Toggle sidebar"
+                  title="Toggle sidebar"
+                  className="flex h-8 w-8 shrink-0 cursor-ew-resize items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#F8FAFC] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]/40"
+                >
+                  <PanelLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={closeMobileNav}
+                  aria-label="Close navigation menu"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#F8FAFC] hover:text-[#111827]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </>
           )}
         </div>
 
@@ -109,30 +141,6 @@ export function AppSidebar() {
             )
           })}
         </nav>
-
-        {/* Collapse toggle (desktop only) */}
-        {!isMobile && (
-          <div className="shrink-0 border-t border-[#E5E7EB] p-3">
-            <button
-              type="button"
-              onClick={toggleSidebar}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className={cn(
-                'flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#64748B] transition-colors hover:bg-[#F8FAFC] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]/40',
-                collapsed && 'justify-center px-2',
-              )}
-            >
-              {collapsed ? (
-                <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              ) : (
-                <>
-                  <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Collapse sidebar</span>
-                </>
-              )}
-            </button>
-          </div>
-        )}
       </div>
     )
   }
