@@ -4,6 +4,7 @@ import {
   Clock,
   Menu,
   Moon,
+  RotateCcw,
   Search,
   Settings,
   Sun,
@@ -14,22 +15,59 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { NAV_ITEMS, NOTIFICATIONS_DATA } from '@/data/mockData'
+import { extractApiErrorMessage } from '@/lib/formatters'
 import { cn } from '@/lib/utils'
+import { useToastStore } from '@/store/toastStore'
 import { useWorkspaceStore } from '@/store/workspaceStore'
 import type { NotificationItem } from '@/types'
 
 export function AppHeader() {
   const navigate = useNavigate()
+  const addToast = useToastStore((state) => state.addToast)
   const {
     setMobileNavOpen,
     searchQuery,
     setSearchQuery,
     activeWorkflow,
     setWorkflowDrawerOpen,
+    isAdaptiveMode,
+    layoutSource,
+    preferencesSaving,
+    resetWorkspace,
+    resetAllPersonalization,
     theme,
     toggleTheme,
     userProfile,
   } = useWorkspaceStore()
+
+  const canResetWorkspace = isAdaptiveMode || layoutSource === 'personalized'
+
+  const handleResetWorkspace = () => {
+    if (isAdaptiveMode) {
+      resetWorkspace()
+      addToast({
+        title: 'Workspace reset',
+        description: 'Returned from adapted intent view.',
+        tone: 'info',
+      })
+      return
+    }
+    void resetAllPersonalization()
+      .then(() => {
+        addToast({
+          title: 'Workspace reset',
+          description: 'Widgets restored to default order and visibility.',
+          tone: 'success',
+        })
+      })
+      .catch((err) => {
+        addToast({
+          title: 'Reset failed',
+          description: extractApiErrorMessage(err),
+          tone: 'error',
+        })
+      })
+  }
 
   const profileInitials = useMemo(() => {
     const parts = userProfile.fullName.trim().split(/\s+/).filter(Boolean)
@@ -137,6 +175,19 @@ export function AppHeader() {
             </span>
           )}
         </button>
+        {canResetWorkspace && (
+          <button
+            type="button"
+            disabled={preferencesSaving}
+            onClick={handleResetWorkspace}
+            aria-label="Reset Workspace"
+            title="Reset Workspace"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-xs font-medium text-[#64748B] transition-colors hover:bg-[#F8FAFC] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]/40 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Reset Workspace</span>
+          </button>
+        )}
         {/* Global search input */}
         <div ref={searchRef} className="relative hidden md:block md:w-64 lg:w-72">
           <Search

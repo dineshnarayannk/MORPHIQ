@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   CartesianGrid,
   Line,
@@ -14,9 +15,14 @@ import type { MonthlyRevenuePoint } from '@/types'
 type RevenueChartProps = {
   data: MonthlyRevenuePoint[]
   loading?: boolean
+  headerAction?: ReactNode
 }
 
-export function RevenueChart({ data, loading = false }: RevenueChartProps) {
+export function RevenueChart({
+  data,
+  loading = false,
+  headerAction,
+}: RevenueChartProps) {
   return (
     <div className="flex h-full flex-col rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs">
       <div className="mb-4 flex items-start justify-between gap-2">
@@ -28,15 +34,18 @@ export function RevenueChart({ data, loading = false }: RevenueChartProps) {
             Monthly completed revenue vs target (Jul – Dec)
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs text-[#64748B]">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#635BFF]" />
-            Actual
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#CBD5E1]" />
-            Target
-          </span>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 text-xs text-[#64748B]">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#635BFF]" />
+              Actual
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#CBD5E1]" />
+              Target
+            </span>
+          </div>
+          {headerAction}
         </div>
       </div>
 

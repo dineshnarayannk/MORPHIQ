@@ -4,6 +4,8 @@ import { IntentInput } from '@/components/dashboard/IntentInput'
 import { WelcomeSection } from '@/components/dashboard/WelcomeSection'
 import { Button } from '@/components/ui/button'
 import { extractApiErrorMessage } from '@/lib/formatters'
+import { WIDGET_REGISTRY } from '@/modules/adaptive-ui/adaptive.registry'
+import type { WidgetId } from '@/modules/adaptive-ui/adaptive.types'
 import { AdaptiveDashboard } from '@/modules/adaptive-ui/AdaptiveDashboard'
 import { dashboardService } from '@/services/dashboardService'
 import { useToastStore } from '@/store/toastStore'
@@ -29,11 +31,9 @@ export function OverviewPage() {
     preferencesError,
     structuredIntent,
     intentStatus,
-    resetWorkspace,
     initializePreferences,
-    togglePinWidget,
     toggleHideWidget,
-    saveCurrentDashboardLayout,
+    reorderWidgets,
     submitAdaptationFeedback,
   } = useWorkspaceStore()
 
@@ -106,23 +106,6 @@ export function OverviewPage() {
     void fetchDashboard()
   }
 
-  const handleSaveLayout = async () => {
-    try {
-      await saveCurrentDashboardLayout()
-      addToast({
-        title: 'Layout saved',
-        description: 'Dashboard arrangement persisted to TiDB Cloud.',
-        tone: 'success',
-      })
-    } catch (err) {
-      addToast({
-        title: 'Unable to save layout',
-        description: extractApiErrorMessage(err),
-        tone: 'error',
-      })
-    }
-  }
-
   const handleFeedback = async (rating: 'helpful' | 'not_helpful') => {
     try {
       const layoutPattern: PreferredLayoutPattern =
@@ -145,6 +128,31 @@ export function OverviewPage() {
         title: 'Feedback failed',
         description: extractApiErrorMessage(err),
         tone: 'error',
+      })
+    }
+  }
+
+  const handleToggleHideWidget = async (widgetId: WidgetId) => {
+    const wasHidden = (preferences?.hiddenWidgets ?? []).includes(widgetId)
+    const widgetTitle = WIDGET_REGISTRY[widgetId]?.title ?? 'Widget'
+    await toggleHideWidget(widgetId)
+
+    if (!wasHidden) {
+      addToast({
+        title: `${widgetTitle} hidden`,
+        description: 'Removed from your workspace overview.',
+        tone: 'info',
+        durationMs: 6000,
+        action: {
+          label: 'Undo',
+          onClick: () => void toggleHideWidget(widgetId),
+        },
+      })
+    } else {
+      addToast({
+        title: `${widgetTitle} restored`,
+        description: 'Added back to your workspace overview.',
+        tone: 'success',
       })
     }
   }
@@ -182,16 +190,15 @@ export function OverviewPage() {
         isAdaptiveMode={isAdaptiveMode}
         layoutSource={layoutSource}
         personalizationNotes={personalizationNotes}
-        pinnedWidgets={preferences?.pinnedWidgets ?? []}
         hiddenWidgets={preferences?.hiddenWidgets ?? []}
         isCalculating={intentStatus === 'loading' || intentStatus === 'clarifying'}
         savingPreference={preferencesSaving}
         preferencesError={preferencesError}
         showQuickActions={uiPreferences.showQuickActions}
-        onTogglePinWidget={(widgetId) => void togglePinWidget(widgetId)}
-        onHideWidget={(widgetId) => void toggleHideWidget(widgetId)}
-        onSaveLayout={() => void handleSaveLayout()}
-        onResetWorkspace={resetWorkspace}
+        onHideWidget={(widgetId) => void handleToggleHideWidget(widgetId)}
+        onReorderWidgets={(sourceId, targetId) =>
+          void reorderWidgets(sourceId, targetId)
+        }
         onRetryPreferences={() => void initializePreferences(true)}
         onSubmitFeedback={handleFeedback}
         data={{

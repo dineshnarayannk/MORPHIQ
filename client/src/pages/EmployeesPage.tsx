@@ -148,6 +148,8 @@ export function EmployeesPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<EmployeeRecord | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [selectedEmployee, setSelectedEmployee] =
+    useState<EmployeeRecord | null>(null)
 
   useEffect(() => {
     const handle = window.setTimeout(() => {
@@ -384,31 +386,6 @@ export function EmployeesPage() {
         <StatusBadge label={row.status} tone={STATUS_TONE[row.status]} />
       ),
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      align: 'right',
-      render: (row) => (
-        <div className="inline-flex items-center justify-end gap-1">
-          <button
-            type="button"
-            onClick={() => openEditModal(row)}
-            aria-label={`Edit ${row.name}`}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#111827]"
-          >
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeleteTarget(row)}
-            aria-label={`Delete ${row.name}`}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-rose-50 hover:text-rose-600"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      ),
-    },
   ]
 
   return (
@@ -482,6 +459,7 @@ export function EmployeesPage() {
         loading={loading}
         error={error}
         onRetry={() => void loadEmployees()}
+        onRowClick={(employee) => setSelectedEmployee(employee)}
         compact={compactMode}
         toolbarActions={
           <div className="flex flex-wrap items-center gap-2">
@@ -523,11 +501,162 @@ export function EmployeesPage() {
         }
       />
 
+      {/* Employee Details Card Modal */}
+      <Modal
+        open={Boolean(selectedEmployee)}
+        onClose={() => setSelectedEmployee(null)}
+        title={selectedEmployee?.name ?? 'Employee Details'}
+        description={
+          selectedEmployee
+            ? `${selectedEmployee.designation} • ${selectedEmployee.department}`
+            : undefined
+        }
+      >
+        {selectedEmployee && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#635BFF]/10 text-sm font-bold text-[#635BFF]">
+                  {selectedEmployee.name
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((part) => part[0]?.toUpperCase() ?? '')
+                    .join('')}
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#111827]">
+                    {selectedEmployee.name}
+                  </p>
+                  <p className="font-mono text-xs text-[#635BFF]">
+                    {selectedEmployee.employeeCode}
+                  </p>
+                </div>
+              </div>
+              <StatusBadge
+                label={selectedEmployee.status}
+                tone={STATUS_TONE[selectedEmployee.status]}
+              />
+            </div>
+
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 sm:col-span-2">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Email Address
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {selectedEmployee.email}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Department
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {selectedEmployee.department}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Designation
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {selectedEmployee.designation}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Annual Compensation
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-[#111827] tabular-nums">
+                  {formatINR(selectedEmployee.salary)}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Performance Rating
+                </dt>
+                <dd className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-[#111827] tabular-nums">
+                  <Star
+                    className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
+                    aria-hidden="true"
+                  />
+                  <span>{selectedEmployee.performanceRating.toFixed(1)} / 5.0</span>
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Joining Date
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {formatDateDisplay(selectedEmployee.joiningDate)}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Record ID
+                </dt>
+                <dd className="mt-1 truncate font-mono text-xs text-[#64748B]">
+                  {selectedEmployee.id}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const target = selectedEmployee
+                  setSelectedEmployee(null)
+                  setDeleteTarget(target)
+                }}
+                className="gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Offboard Employee</span>
+              </Button>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedEmployee(null)}
+                >
+                  Close
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    const target = selectedEmployee
+                    setSelectedEmployee(null)
+                    openEditModal(target)
+                  }}
+                  className="gap-1.5"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Update Profile</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+
       {/* Add / Edit Employee Modal */}
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingEmployee ? 'Edit Employee' : 'Add Employee'}
+        title={editingEmployee ? 'Update Employee Profile' : 'Add Employee'}
         description={
           editingEmployee
             ? `Update profile for ${editingEmployee.name} (${editingEmployee.employeeCode}).`
@@ -755,13 +884,13 @@ export function EmployeesPage() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => void handleConfirmDelete()}
         loading={deleting}
-        title="Remove Employee"
+        title="Offboard Employee"
         description={
           deleteTarget
-            ? `Are you sure you want to remove ${deleteTarget.name} (${deleteTarget.employeeCode}) from the employee directory?`
+            ? `Are you sure you want to permanently remove ${deleteTarget.name} (${deleteTarget.employeeCode}) from the employee directory?`
             : ''
         }
-        confirmLabel="Remove Employee"
+        confirmLabel="Confirm Offboard"
       />
     </div>
   )

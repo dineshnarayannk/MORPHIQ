@@ -2,12 +2,10 @@ import {
   CreditCard,
   EyeOff,
   IndianRupee,
-  Pin,
-  PinOff,
   UserCheck,
   Users,
 } from 'lucide-react'
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 import { Skeleton } from '@/components/common/Skeleton'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -102,22 +100,49 @@ export interface AdaptiveDashboardDataProps {
 type AdaptiveWidgetProps = {
   widget: AdaptiveWidgetConfig
   isAdaptiveMode: boolean
-  isPinned: boolean
   savingPreference: boolean
-  onTogglePin: (widgetId: WidgetId) => void
   onHide: (widgetId: WidgetId) => void
+  onDragStartWidget?: (widgetId: WidgetId) => void
+  onDragOverWidget?: (widgetId: WidgetId) => void
+  onDropWidget?: (targetId: WidgetId) => void
+  onDragEndWidget?: () => void
+  isDragging?: boolean
+  isDropTarget?: boolean
   data: AdaptiveDashboardDataProps
+}
+
+function ReorderGridIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      className="h-3.5 w-3.5"
+      aria-hidden="true"
+    >
+      <rect x="3.5" y="2" width="3.5" height="3.5" rx="0.75" />
+      <rect x="9" y="2" width="3.5" height="3.5" rx="0.75" />
+      <rect x="3.5" y="6.25" width="3.5" height="3.5" rx="0.75" />
+      <rect x="9" y="6.25" width="3.5" height="3.5" rx="0.75" />
+      <rect x="3.5" y="10.5" width="3.5" height="3.5" rx="0.75" />
+      <rect x="9" y="10.5" width="3.5" height="3.5" rx="0.75" />
+    </svg>
+  )
 }
 
 export function AdaptiveWidget({
   widget,
   isAdaptiveMode,
-  isPinned,
   savingPreference,
-  onTogglePin,
   onHide,
+  onDragStartWidget,
+  onDragOverWidget,
+  onDropWidget,
+  onDragEndWidget,
+  isDragging = false,
+  isDropTarget = false,
   data,
 }: AdaptiveWidgetProps) {
+  const [dragArmed, setDragArmed] = useState(false)
   const orderedKpis: KpiMetric[] = useMemo(() => {
     if (!data.summary) return []
     const map: Record<string, KpiMetric> = {
@@ -174,6 +199,44 @@ export function AdaptiveWidget({
     widget.id === 'transaction_table' ||
     widget.id === 'employee_table' ||
     widget.id === 'report_summary'
+  const usesInternalHeaderActions =
+    widget.id === 'revenue_chart' ||
+    widget.id === 'transaction_chart' ||
+    widget.id === 'customer_chart' ||
+    widget.id === 'recent_activity' ||
+    widget.id === 'quick_actions'
+
+  const canReorder = Boolean(onDragStartWidget) && !isAdaptiveMode
+  const actionControls =
+    widget.id !== 'kpi_summary' ? (
+      <div className="flex shrink-0 items-center gap-1.5">
+        {canReorder && (
+          <button
+            type="button"
+            disabled={savingPreference}
+            onMouseDown={() => setDragArmed(true)}
+            onMouseUp={() => setDragArmed(false)}
+            onBlur={() => setDragArmed(false)}
+            aria-label={`Reorder ${widget.title}`}
+            title="Drag to reorder widget"
+            className="flex h-7 w-7 cursor-grab items-center justify-center rounded-md border border-[#635BFF]/30 bg-[#635BFF]/5 text-[#635BFF] transition-colors hover:border-[#635BFF]/60 hover:bg-[#635BFF]/10 active:cursor-grabbing disabled:opacity-50"
+          >
+            <ReorderGridIcon />
+          </button>
+        )}
+
+        <button
+          type="button"
+          disabled={savingPreference}
+          onClick={() => onHide(widget.id)}
+          aria-label={`Hide ${widget.title}`}
+          title="Hide widget"
+          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-[#64748B] transition-colors hover:border-[#E5E7EB] hover:bg-[#F8FAFC] hover:text-rose-600 disabled:opacity-50"
+        >
+          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    ) : null
 
   const renderContent = () => {
     switch (widget.id) {
@@ -213,16 +276,30 @@ export function AdaptiveWidget({
         )
 
       case 'revenue_chart':
-        return <RevenueChart data={data.revenueData} loading={data.loading} />
+        return (
+          <RevenueChart
+            data={data.revenueData}
+            loading={data.loading}
+            headerAction={actionControls}
+          />
+        )
 
       case 'transaction_chart':
         return (
-          <TransactionChart data={data.transactionData} loading={data.loading} />
+          <TransactionChart
+            data={data.transactionData}
+            loading={data.loading}
+            headerAction={actionControls}
+          />
         )
 
       case 'customer_chart':
         return (
-          <CustomerChart data={data.distributionData} loading={data.loading} />
+          <CustomerChart
+            data={data.distributionData}
+            loading={data.loading}
+            headerAction={actionControls}
+          />
         )
 
       case 'recent_activity':
@@ -230,11 +307,12 @@ export function AdaptiveWidget({
           <RecentActivity
             activities={data.summary?.recentActivity ?? []}
             loading={data.loading}
+            headerAction={actionControls}
           />
         )
 
       case 'quick_actions':
-        return <QuickActions />
+        return <QuickActions headerAction={actionControls} />
 
       case 'customer_table':
         return (
@@ -269,6 +347,32 @@ export function AdaptiveWidget({
     <div
       data-widget-id={widget.id}
       data-widget-priority={widget.priority}
+      draggable={canReorder && dragArmed}
+      onDragStart={(event) => {
+        if (!canReorder || !dragArmed) {
+          event.preventDefault()
+          return
+        }
+        event.dataTransfer.effectAllowed = 'move'
+        event.dataTransfer.setData('text/plain', widget.id)
+        onDragStartWidget?.(widget.id)
+      }}
+      onDragOver={(event) => {
+        if (!canReorder) return
+        event.preventDefault()
+        event.dataTransfer.dropEffect = 'move'
+        onDragOverWidget?.(widget.id)
+      }}
+      onDrop={(event) => {
+        if (!canReorder) return
+        event.preventDefault()
+        setDragArmed(false)
+        onDropWidget?.(widget.id)
+      }}
+      onDragEnd={() => {
+        setDragArmed(false)
+        onDragEndWidget?.()
+      }}
       className={cn(
         'group/widget transition-all duration-200',
         spanClass,
@@ -278,58 +382,38 @@ export function AdaptiveWidget({
           widget.priority === 'primary' &&
           widget.id !== 'kpi_summary' &&
           'rounded-xl ring-1 ring-[#635BFF]/25',
+        isDragging && 'opacity-50',
+        isDropTarget &&
+          'rounded-xl ring-2 ring-[#635BFF]/60 ring-offset-2',
       )}
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
-        <div className="flex flex-wrap items-center gap-2">
-          {isAdaptiveMode && (
-            <span className="text-[11px] font-medium text-[#64748B]">
-              {widget.reason}
-            </span>
-          )}
-          {isAdaptiveMode && widget.priority === 'primary' && (
+      {isEntityWidget && (
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {isAdaptiveMode && (
+              <span className="text-[11px] font-medium text-[#64748B]">
+                {widget.reason}
+              </span>
+            )}
+            {isAdaptiveMode && widget.priority === 'primary' && (
+              <StatusBadge label="Primary Focus" tone="info" showDot={false} />
+            )}
+          </div>
+
+          {actionControls}
+        </div>
+      )}
+
+      {usesInternalHeaderActions && isAdaptiveMode && (
+        <div className="mb-1.5 flex flex-wrap items-center gap-2 px-1">
+          <span className="text-[11px] font-medium text-[#64748B]">
+            {widget.reason}
+          </span>
+          {widget.priority === 'primary' && (
             <StatusBadge label="Primary Focus" tone="info" showDot={false} />
           )}
-          {isPinned && (
-            <StatusBadge label="Pinned" tone="success" showDot={false} />
-          )}
         </div>
-
-        <div className="flex items-center gap-1 opacity-70 transition-opacity group-hover/widget:opacity-100 focus-within:opacity-100">
-          <button
-            type="button"
-            disabled={savingPreference}
-            onClick={() => onTogglePin(widget.id)}
-            aria-label={isPinned ? `Unpin ${widget.title}` : `Pin ${widget.title}`}
-            title={isPinned ? 'Unpin widget' : 'Pin widget'}
-            className={cn(
-              'flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border text-[#64748B] transition-colors disabled:opacity-50',
-              isPinned
-                ? 'border-[#635BFF]/30 bg-[#635BFF]/10 text-[#635BFF]'
-                : 'border-transparent hover:border-[#E5E7EB] hover:bg-white hover:text-[#111827]',
-            )}
-          >
-            {isPinned ? (
-              <PinOff className="h-3 w-3" aria-hidden="true" />
-            ) : (
-              <Pin className="h-3 w-3" aria-hidden="true" />
-            )}
-          </button>
-
-          {widget.id !== 'kpi_summary' && (
-            <button
-              type="button"
-              disabled={savingPreference}
-              onClick={() => onHide(widget.id)}
-              aria-label={`Hide ${widget.title}`}
-              title="Hide widget"
-              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-transparent text-[#64748B] transition-colors hover:border-[#E5E7EB] hover:bg-white hover:text-rose-600 disabled:opacity-50"
-            >
-              <EyeOff className="h-3 w-3" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      </div>
+      )}
 
       <Suspense
         fallback={

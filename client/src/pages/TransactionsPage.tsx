@@ -1,4 +1,4 @@
-import { Eye, Loader2, Plus, RotateCcw } from 'lucide-react'
+import { Check, Eye, Loader2, Plus, RotateCcw } from 'lucide-react'
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { DataTable, type DataTableColumn } from '@/components/common/DataTable'
@@ -84,6 +84,23 @@ export function TransactionsPage() {
       : 'All'
   const startDate = startDateParam
   const endDate = endDateParam
+
+  const appliedFilterKey = `${methodFilter}|${startDate}|${endDate}|${statusFilter}`
+  const [prevAppliedKey, setPrevAppliedKey] = useState(appliedFilterKey)
+  const [draftMethod, setDraftMethod] =
+    useState<'All' | PaymentMethod>(methodFilter)
+  const [draftStartDate, setDraftStartDate] = useState(startDate)
+  const [draftEndDate, setDraftEndDate] = useState(endDate)
+  const [draftStatus, setDraftStatus] =
+    useState<'All' | TransactionStatus>(statusFilter)
+
+  if (appliedFilterKey !== prevAppliedKey) {
+    setPrevAppliedKey(appliedFilterKey)
+    setDraftMethod(methodFilter)
+    setDraftStartDate(startDate)
+    setDraftEndDate(endDate)
+    setDraftStatus(statusFilter)
+  }
 
   const [transactions, setTransactions] = useState<TransactionRecord[]>([])
   const [pagination, setPagination] = useState<PaginationMeta>({
@@ -263,9 +280,32 @@ export function TransactionsPage() {
     }
   }
 
+  const applyFilters = (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault()
+    if (draftStartDate && draftEndDate && draftStartDate > draftEndDate) {
+      addToast({
+        title: 'Invalid date range',
+        description: 'From Date cannot be later than To Date.',
+        tone: 'error',
+      })
+      return
+    }
+    updateFilterParams({
+      paymentMethod: draftMethod,
+      startDate: draftStartDate,
+      endDate: draftEndDate,
+      status: draftStatus,
+    })
+  }
+
   const resetFilters = () => {
+    const defaultStatus = preferredTxStatus ?? 'All'
     setSearchInput('')
     setDebouncedSearch('')
+    setDraftMethod('All')
+    setDraftStartDate('')
+    setDraftEndDate('')
+    setDraftStatus(defaultStatus)
     setSearchParams(new URLSearchParams())
     setPage(1)
   }
@@ -359,7 +399,10 @@ export function TransactionsPage() {
       />
 
       {/* Date range and payment method filter bar */}
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-xs">
+      <form
+        onSubmit={applyFilters}
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-xs"
+      >
         <div>
           <label
             htmlFor="txn-method-filter"
@@ -369,10 +412,8 @@ export function TransactionsPage() {
           </label>
           <select
             id="txn-method-filter"
-            value={methodFilter}
-            onChange={(e) =>
-              updateFilterParams({ paymentMethod: e.target.value })
-            }
+            value={draftMethod}
+            onChange={(e) => setDraftMethod(e.target.value as 'All' | PaymentMethod)}
             className="mt-1 h-9 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-medium text-[#111827] focus:border-[#635BFF] focus:outline-none"
           >
             {PAYMENT_METHODS.map((method) => (
@@ -393,10 +434,8 @@ export function TransactionsPage() {
           <input
             id="txn-start-date"
             type="date"
-            value={startDate}
-            onChange={(e) =>
-              updateFilterParams({ startDate: e.target.value })
-            }
+            value={draftStartDate}
+            onChange={(e) => setDraftStartDate(e.target.value)}
             className="mt-1 h-9 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs text-[#111827] focus:border-[#635BFF] focus:outline-none"
           />
         </div>
@@ -411,31 +450,39 @@ export function TransactionsPage() {
           <input
             id="txn-end-date"
             type="date"
-            value={endDate}
-            onChange={(e) =>
-              updateFilterParams({ endDate: e.target.value })
-            }
+            value={draftEndDate}
+            onChange={(e) => setDraftEndDate(e.target.value)}
             className="mt-1 h-9 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs text-[#111827] focus:border-[#635BFF] focus:outline-none"
           />
         </div>
 
         {(searchInput ||
+          draftStatus !== 'All' ||
+          draftMethod !== 'All' ||
+          draftStartDate ||
+          draftEndDate ||
           statusFilter !== 'All' ||
           methodFilter !== 'All' ||
           startDate ||
           endDate) && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={resetFilters}
-            className="gap-1.5"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reset</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={resetFilters}
+              className="gap-1.5"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset</span>
+            </Button>
+            <Button type="submit" size="sm" className="gap-1.5">
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Apply</span>
+            </Button>
+          </div>
         )}
-      </div>
+      </form>
 
       <DataTable
         data={transactions}
@@ -454,9 +501,9 @@ export function TransactionsPage() {
               <button
                 key={status}
                 type="button"
-                onClick={() => updateFilterParams({ status })}
+                onClick={() => setDraftStatus(status)}
                 className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                  statusFilter === status
+                  draftStatus === status
                     ? 'bg-[#635BFF] text-white'
                     : 'bg-[#F8FAFC] text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#111827]'
                 }`}

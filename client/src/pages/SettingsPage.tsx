@@ -1,7 +1,6 @@
 import {
   AlertCircle,
   Bell,
-  Database,
   Loader2,
   Palette,
   Pencil,
@@ -90,7 +89,6 @@ export function SettingsPage() {
     preferencesError,
     initializePreferences,
     updateSavedPreferences,
-    togglePinWidget,
     toggleHideWidget,
     resetAllPersonalization,
     userProfile,
@@ -584,93 +582,36 @@ export function SettingsPage() {
                 </div>
               </div>
 
-              {/* Pinned & Hidden Widgets + Saved Dashboard */}
-              <div className="grid gap-4 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC]/70 p-4 md:grid-cols-3">
-                <div>
-                  <p className="text-xs font-semibold text-[#111827]">
-                    Pinned Widgets ({preferences.pinnedWidgets.length})
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {preferences.pinnedWidgets.length === 0 ? (
-                      <span className="text-xs text-[#64748B]">
-                        None pinned. Use the pin icon on any Overview widget.
-                      </span>
-                    ) : (
-                      preferences.pinnedWidgets.map((id) => {
-                        const widget = WIDGET_REGISTRY[id as WidgetId]
-                        return (
-                          <span
-                            key={id}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#635BFF]/30 bg-white px-2.5 py-1 text-xs font-medium text-[#635BFF]"
-                          >
-                            <span>{widget?.title ?? id}</span>
-                            <button
-                              type="button"
-                              onClick={() => void togglePinWidget(id as WidgetId)}
-                              aria-label={`Unpin ${widget?.title ?? id}`}
-                              className="cursor-pointer hover:text-rose-600"
-                            >
-                              <X className="h-3 w-3" aria-hidden="true" />
-                            </button>
-                          </span>
-                        )
-                      })
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="text-xs font-semibold text-[#111827]">
-                    Hidden Widgets ({preferences.hiddenWidgets.length})
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {preferences.hiddenWidgets.length === 0 ? (
-                      <span className="text-xs text-[#64748B]">
-                        No widgets hidden.
-                      </span>
-                    ) : (
-                      preferences.hiddenWidgets.map((id) => {
-                        const widget = WIDGET_REGISTRY[id as WidgetId]
-                        return (
-                          <span
-                            key={id}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-medium text-[#64748B]"
-                          >
-                            <span>{widget?.title ?? id}</span>
-                            <button
-                              type="button"
-                              onClick={() => void toggleHideWidget(id as WidgetId)}
-                              aria-label={`Restore ${widget?.title ?? id}`}
-                              className="cursor-pointer hover:text-[#635BFF]"
-                            >
-                              <X className="h-3 w-3" aria-hidden="true" />
-                            </button>
-                          </span>
-                        )
-                      })
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[#111827]">
-                    <Database className="h-3.5 w-3.5 text-[#635BFF]" aria-hidden="true" />
-                    Saved Dashboard Snapshot
-                  </p>
-                  {preferences.savedDashboard ? (
-                    <div className="mt-1.5 text-xs text-[#64748B]">
-                      <p className="font-medium text-[#111827]">
-                        {preferences.savedDashboard.name}
-                      </p>
-                      <p>
-                        Pattern: {preferences.savedDashboard.layoutPattern} •{' '}
-                        {preferences.savedDashboard.widgetOrder.length} widgets
-                      </p>
-                    </div>
+              {/* Hidden Widgets */}
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC]/70 p-4">
+                <p className="text-xs font-semibold text-[#111827]">
+                  Hidden Widgets ({preferences.hiddenWidgets.length})
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {preferences.hiddenWidgets.length === 0 ? (
+                    <span className="text-xs text-[#64748B]">
+                      No widgets hidden.
+                    </span>
                   ) : (
-                    <p className="mt-1.5 text-xs text-[#64748B]">
-                      Use &ldquo;Save Layout&rdquo; on Overview to store a custom layout.
-                    </p>
+                    preferences.hiddenWidgets.map((id) => {
+                      const widget = WIDGET_REGISTRY[id as WidgetId]
+                      return (
+                        <span
+                          key={id}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-medium text-[#64748B]"
+                        >
+                          <span>{widget?.title ?? id}</span>
+                          <button
+                            type="button"
+                            onClick={() => void toggleHideWidget(id as WidgetId)}
+                            aria-label={`Restore ${widget?.title ?? id}`}
+                            className="cursor-pointer hover:text-[#635BFF]"
+                          >
+                            <X className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        </span>
+                      )
+                    })
                   )}
                 </div>
               </div>

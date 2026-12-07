@@ -69,6 +69,7 @@ type WorkspaceState = {
   ) => Promise<WorkspacePreferences | null>
   togglePinWidget: (widgetId: WidgetId) => Promise<void>
   toggleHideWidget: (widgetId: WidgetId) => Promise<void>
+  reorderWidgets: (sourceId: WidgetId, targetId: WidgetId) => Promise<void>
   saveCurrentDashboardLayout: (name?: string) => Promise<void>
   resetAllPersonalization: () => Promise<void>
   submitAdaptationFeedback: (
@@ -394,6 +395,53 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     await get().updateSavedPreferences({
       pinnedWidgets: Array.from(currentPinned),
       hiddenWidgets: Array.from(currentHidden),
+    })
+  },
+  reorderWidgets: async (sourceId, targetId) => {
+    if (sourceId === targetId) return
+    const state = get()
+    const currentOrder = state.adaptiveLayout.widgets
+      .filter((w) => w.visible || (state.preferences?.hiddenWidgets ?? []).includes(w.id))
+      .map((w) => w.id)
+
+    const fallbackOrder: WidgetId[] = [
+      'kpi_summary',
+      'revenue_chart',
+      'transaction_chart',
+      'customer_chart',
+      'recent_activity',
+      'quick_actions',
+    ]
+    const baseList = currentOrder.length > 0 ? [...currentOrder] : [...fallbackOrder]
+    if (!baseList.includes(sourceId)) baseList.push(sourceId)
+    if (!baseList.includes(targetId)) baseList.push(targetId)
+
+    const fromIndex = baseList.indexOf(sourceId)
+    const toIndex = baseList.indexOf(targetId)
+    if (fromIndex === -1 || toIndex === -1) return
+
+    const [moved] = baseList.splice(fromIndex, 1)
+    baseList.splice(toIndex, 0, moved)
+
+    if (state.preferences) {
+      const optimisticPrefs = {
+        ...state.preferences,
+        preferredWidgets: baseList,
+      }
+      const effective = computeEffectiveLayout(
+        state.structuredIntent,
+        optimisticPrefs,
+      )
+      set({
+        preferences: optimisticPrefs,
+        adaptiveLayout: effective.layout,
+        layoutSource: effective.layoutSource,
+        personalizationNotes: effective.appliedNotes,
+      })
+    }
+
+    await get().updateSavedPreferences({
+      preferredWidgets: baseList,
     })
   },
   saveCurrentDashboardLayout: async (name) => {

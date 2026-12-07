@@ -1,6 +1,5 @@
 import {
   AlertCircle,
-  BrainCircuit,
   HelpCircle,
   Loader2,
   Play,
@@ -59,18 +58,7 @@ export function IntentUnderstandingResult({
   }
 
   if (status === 'idle' && !result) {
-    return (
-      <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-[#E5E7EB] bg-[#F8FAFC]/70 px-4 py-3 text-xs text-[#64748B]">
-        <BrainCircuit
-          className="h-4 w-4 shrink-0 text-[#635BFF]"
-          aria-hidden="true"
-        />
-        <span>
-          Submit an instruction above to inspect MORPHIQ&apos;s structured intent
-          understanding (intent, entity, metric, filters, and recommended visualization).
-        </span>
-      </div>
-    )
+    return null
   }
 
   if (status === 'loading') {

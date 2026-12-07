@@ -1,11 +1,9 @@
 import {
   AlertCircle,
-  BookmarkCheck,
   Eye,
   Info,
   Loader2,
   RefreshCw,
-  RotateCcw,
   Sparkles,
   ThumbsDown,
   ThumbsUp,
@@ -18,8 +16,92 @@ import type { LayoutSource } from '@/modules/adaptive-ui/adaptive.personalizatio
 import { WIDGET_REGISTRY, isRegisteredWidgetId } from '@/modules/adaptive-ui/adaptive.registry'
 import type {
   AdaptiveLayoutConfig,
+  AdaptiveWidgetConfig,
   WidgetId,
+  WidgetSpan,
 } from '@/modules/adaptive-ui/adaptive.types'
+
+const SPAN_COLS: Record<WidgetSpan, number> = {
+  full: 12,
+  two_thirds: 8,
+  seven_twelfths: 7,
+  half: 6,
+  five_twelfths: 5,
+  third: 4,
+  quarter: 3,
+}
+
+function reflowWidgetSpans(
+  widgets: AdaptiveWidgetConfig[],
+): AdaptiveWidgetConfig[] {
+  const rows: AdaptiveWidgetConfig[][] = []
+  let currentRow: AdaptiveWidgetConfig[] = []
+  let currentWidth = 0
+
+  for (const widget of widgets) {
+    const cols = SPAN_COLS[widget.span] ?? 12
+    if (cols === 12) {
+      if (currentRow.length > 0) {
+        rows.push(currentRow)
+        currentRow = []
+        currentWidth = 0
+      }
+      rows.push([widget])
+      continue
+    }
+
+    if (currentWidth + cols > 12 && currentRow.length > 0) {
+      rows.push(currentRow)
+      currentRow = [widget]
+      currentWidth = cols
+    } else {
+      currentRow.push(widget)
+      currentWidth += cols
+    }
+  }
+
+  if (currentRow.length > 0) {
+    rows.push(currentRow)
+  }
+
+  const normalized: AdaptiveWidgetConfig[] = []
+  for (const row of rows) {
+    if (row.length === 1) {
+      normalized.push({ ...row[0], span: 'full' })
+      continue
+    }
+
+    const totalCols = row.reduce(
+      (sum, item) => sum + (SPAN_COLS[item.span] ?? 6),
+      0,
+    )
+    if (totalCols === 12) {
+      normalized.push(...row)
+      continue
+    }
+
+    if (row.length === 2) {
+      normalized.push(
+        { ...row[0], span: 'half' },
+        { ...row[1], span: 'half' },
+      )
+      continue
+    }
+
+    if (row.length === 3) {
+      normalized.push(
+        { ...row[0], span: 'third' },
+        { ...row[1], span: 'third' },
+        { ...row[2], span: 'third' },
+      )
+      continue
+    }
+
+    normalized.push(...row)
+  }
+
+  return normalized
+}
 import { validateAdaptiveLayout } from '@/modules/adaptive-ui/adaptive.utils'
 import {
   AdaptiveWidget,
@@ -31,17 +113,14 @@ type AdaptiveDashboardProps = {
   isAdaptiveMode: boolean
   layoutSource: LayoutSource
   personalizationNotes: string[]
-  pinnedWidgets: string[]
   hiddenWidgets?: string[]
   isCalculating: boolean
   savingPreference: boolean
   preferencesError: string | null
   showQuickActions: boolean
   data: AdaptiveDashboardDataProps
-  onTogglePinWidget: (widgetId: WidgetId) => void
   onHideWidget: (widgetId: WidgetId) => void
-  onSaveLayout: () => void
-  onResetWorkspace: () => void
+  onReorderWidgets?: (sourceId: WidgetId, targetId: WidgetId) => void
   onRetryPreferences: () => void
   onSubmitFeedback: (rating: 'helpful' | 'not_helpful') => Promise<void>
 }
@@ -57,26 +136,24 @@ export function AdaptiveDashboard({
   isAdaptiveMode,
   layoutSource,
   personalizationNotes,
-  pinnedWidgets,
   hiddenWidgets = [],
   isCalculating,
   savingPreference,
   preferencesError,
   showQuickActions,
   data,
-  onTogglePinWidget,
   onHideWidget,
-  onSaveLayout,
-  onResetWorkspace,
+  onReorderWidgets,
   onRetryPreferences,
   onSubmitFeedback,
 }: AdaptiveDashboardProps) {
   const [feedbackSent, setFeedbackSent] = useState<'helpful' | 'not_helpful' | null>(
     null,
   )
+  const [draggedWidgetId, setDraggedWidgetId] = useState<WidgetId | null>(null)
+  const [dragOverWidgetId, setDragOverWidgetId] = useState<WidgetId | null>(null)
 
   const validatedLayout = useMemo(() => validateAdaptiveLayout(layout), [layout])
-  const pinnedSet = useMemo(() => new Set(pinnedWidgets), [pinnedWidgets])
   const restorableHiddenWidgets = useMemo(
     () => hiddenWidgets.filter((id): id is WidgetId => isRegisteredWidgetId(id)),
     [hiddenWidgets],
@@ -98,15 +175,8 @@ export function AdaptiveDashboard({
   }, [isAdaptiveMode, layoutSource, showQuickActions, validatedLayout.widgets])
 
   const adjustedWidgets = useMemo(() => {
-    if (isAdaptiveMode || showQuickActions || layoutSource === 'personalized') {
-      return visibleWidgets
-    }
-    return visibleWidgets.map((widget) =>
-      widget.id === 'recent_activity'
-        ? { ...widget, span: 'full' as const }
-        : widget,
-    )
-  }, [isAdaptiveMode, layoutSource, showQuickActions, visibleWidgets])
+    return reflowWidgetSpans(visibleWidgets)
+  }, [visibleWidgets])
 
   const handleFeedback = async (rating: 'helpful' | 'not_helpful') => {
     await onSubmitFeedback(rating)
@@ -137,7 +207,7 @@ export function AdaptiveDashboard({
         </div>
       )}
 
-      {(isAdaptiveMode || layoutSource === 'personalized') && (
+      {isAdaptiveMode && (
         <div className="flex flex-col gap-3 rounded-xl border border-[#635BFF]/25 bg-white px-4 py-3.5 shadow-xs lg:flex-row lg:items-center lg:justify-between lg:px-5">
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#635BFF]/10 text-[#635BFF]">
@@ -145,14 +215,7 @@ export function AdaptiveDashboard({
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge
-                  label={
-                    isAdaptiveMode
-                      ? 'Workspace adapted'
-                      : 'Personalized workspace'
-                  }
-                  tone="info"
-                />
+                <StatusBadge label="Workspace adapted" tone="info" />
                 <StatusBadge
                   label={SOURCE_LABELS[layoutSource]}
                   tone={layoutSource === 'personalized' ? 'success' : 'neutral'}
@@ -211,34 +274,6 @@ export function AdaptiveDashboard({
                 </button>
               </div>
             )}
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={savingPreference}
-              onClick={onSaveLayout}
-              className="gap-1.5"
-            >
-              <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Save Layout</span>
-            </Button>
-
-            {isAdaptiveMode && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setFeedbackSent(null)
-                  onResetWorkspace()
-                }}
-                className="gap-1.5"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset Workspace</span>
-              </Button>
-            )}
           </div>
         </div>
       )}
@@ -267,10 +302,37 @@ export function AdaptiveDashboard({
                 key={widget.id}
                 widget={widget}
                 isAdaptiveMode={isAdaptiveMode}
-                isPinned={pinnedSet.has(widget.id)}
                 savingPreference={savingPreference}
-                onTogglePin={onTogglePinWidget}
                 onHide={onHideWidget}
+                onDragStartWidget={
+                  onReorderWidgets && widget.id !== 'kpi_summary'
+                    ? (id) => setDraggedWidgetId(id)
+                    : undefined
+                }
+                onDragOverWidget={(id) => {
+                  if (draggedWidgetId && id !== draggedWidgetId && id !== 'kpi_summary') {
+                    setDragOverWidgetId(id)
+                  }
+                }}
+                onDropWidget={(targetId) => {
+                  if (
+                    draggedWidgetId &&
+                    targetId !== draggedWidgetId &&
+                    targetId !== 'kpi_summary'
+                  ) {
+                    onReorderWidgets?.(draggedWidgetId, targetId)
+                  }
+                  setDraggedWidgetId(null)
+                  setDragOverWidgetId(null)
+                }}
+                onDragEndWidget={() => {
+                  setDraggedWidgetId(null)
+                  setDragOverWidgetId(null)
+                }}
+                isDragging={draggedWidgetId === widget.id}
+                isDropTarget={
+                  dragOverWidgetId === widget.id && draggedWidgetId !== widget.id
+                }
                 data={data}
               />
             ))}

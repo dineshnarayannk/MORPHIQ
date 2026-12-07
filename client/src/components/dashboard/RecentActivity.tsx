@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   CreditCard,
   FileText,
@@ -26,15 +27,17 @@ const ACTIVITY_ACCENT_MAP: Record<ActivityItem['type'], string> = {
 type RecentActivityProps = {
   activities: ActivityItem[]
   loading?: boolean
+  headerAction?: ReactNode
 }
 
 export function RecentActivity({
   activities,
   loading = false,
+  headerAction,
 }: RecentActivityProps) {
   return (
     <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex items-start justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold text-[#111827]">
             Recent Activity
@@ -43,6 +46,7 @@ export function RecentActivity({
             Latest updates across customers, payments, and team
           </p>
         </div>
+        {headerAction}
       </div>
 
       {loading ? (

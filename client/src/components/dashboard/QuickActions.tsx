@@ -1,17 +1,25 @@
 import { ArrowUpRight } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { QUICK_ACTIONS } from '@/data/mockData'
 
-export function QuickActions() {
+type QuickActionsProps = {
+  headerAction?: ReactNode
+}
+
+export function QuickActions({ headerAction }: QuickActionsProps) {
   return (
     <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs">
-      <div className="mb-4">
-        <h3 className="text-base font-semibold text-[#111827]">
-          Quick Actions
-        </h3>
-        <p className="mt-0.5 text-xs text-[#64748B]">
-          Jump directly to key operational sections
-        </p>
+      <div className="mb-4 flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-base font-semibold text-[#111827]">
+            Quick Actions
+          </h3>
+          <p className="mt-0.5 text-xs text-[#64748B]">
+            Jump directly to key operational sections
+          </p>
+        </div>
+        {headerAction}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">

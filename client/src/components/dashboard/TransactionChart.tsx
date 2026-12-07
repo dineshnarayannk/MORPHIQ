@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   Bar,
   BarChart,
@@ -14,11 +15,13 @@ import type { TransactionActivityPoint } from '@/types'
 type TransactionChartProps = {
   data: TransactionActivityPoint[]
   loading?: boolean
+  headerAction?: ReactNode
 }
 
 export function TransactionChart({
   data,
   loading = false,
+  headerAction,
 }: TransactionChartProps) {
   const theme = useWorkspaceStore((state) => state.theme)
   const isDark = theme === 'dark'
@@ -34,15 +37,18 @@ export function TransactionChart({
             Completed vs pending volume by weekday
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs text-[#64748B]">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#635BFF]" />
-            Completed
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#CBD5E1]" />
-            Pending
-          </span>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 text-xs text-[#64748B]">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#635BFF]" />
+              Completed
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#CBD5E1]" />
+              Pending
+            </span>
+          </div>
+          {headerAction}
         </div>
       </div>
 

@@ -126,6 +126,8 @@ export function CustomersPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<CustomerRecord | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<CustomerRecord | null>(null)
 
   useEffect(() => {
     const handle = window.setTimeout(() => {
@@ -319,31 +321,6 @@ export function CustomersPage() {
         />
       ),
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      align: 'right',
-      render: (row) => (
-        <div className="inline-flex items-center justify-end gap-1">
-          <button
-            type="button"
-            onClick={() => openEditModal(row)}
-            aria-label={`Edit ${row.name}`}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#111827]"
-          >
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeleteTarget(row)}
-            aria-label={`Delete ${row.name}`}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-rose-50 hover:text-rose-600"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      ),
-    },
   ]
 
   return (
@@ -398,6 +375,7 @@ export function CustomersPage() {
         loading={loading}
         error={error}
         onRetry={() => void loadCustomers()}
+        onRowClick={(customer) => setSelectedCustomer(customer)}
         compact={compactMode}
         toolbarActions={
           <div className="flex flex-wrap items-center gap-2">
@@ -443,11 +421,167 @@ export function CustomersPage() {
         }
       />
 
+      {/* Customer Details Card Modal */}
+      <Modal
+        open={Boolean(selectedCustomer)}
+        onClose={() => setSelectedCustomer(null)}
+        title={selectedCustomer?.name ?? 'Customer Details'}
+        description={
+          selectedCustomer
+            ? `${selectedCustomer.company} • ${selectedCustomer.location}`
+            : undefined
+        }
+      >
+        {selectedCustomer && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#635BFF]/10 text-sm font-bold text-[#635BFF]">
+                  {selectedCustomer.name
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((part) => part[0]?.toUpperCase() ?? '')
+                    .join('')}
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#111827]">
+                    {selectedCustomer.name}
+                  </p>
+                  <p className="text-xs text-[#64748B]">
+                    {selectedCustomer.company}
+                  </p>
+                </div>
+              </div>
+              <StatusBadge
+                label={selectedCustomer.status}
+                tone={selectedCustomer.status === 'Active' ? 'success' : 'neutral'}
+              />
+            </div>
+
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Email Address
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {selectedCustomer.email}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Phone Number
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {selectedCustomer.phone}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Company
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {selectedCustomer.company}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Location
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {selectedCustomer.location}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Customer Segment
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {selectedCustomer.customerSegment}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Total Spent
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-[#111827] tabular-nums">
+                  {formatINR(selectedCustomer.totalSpent)}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Joined Date
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-[#111827]">
+                  {formatDateDisplay(selectedCustomer.createdAt)}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#64748B] uppercase">
+                  Record ID
+                </dt>
+                <dd className="mt-1 truncate font-mono text-xs text-[#64748B]">
+                  {selectedCustomer.id}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const target = selectedCustomer
+                  setSelectedCustomer(null)
+                  setDeleteTarget(target)
+                }}
+                className="gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Remove Account</span>
+              </Button>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedCustomer(null)}
+                >
+                  Close
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    const target = selectedCustomer
+                    setSelectedCustomer(null)
+                    openEditModal(target)
+                  }}
+                  className="gap-1.5"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Update Account</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+
       {/* Add / Edit Customer Modal */}
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingCustomer ? 'Edit Customer' : 'Add New Customer'}
+        title={editingCustomer ? 'Update Customer Account' : 'Add New Customer'}
         description={
           editingCustomer
             ? `Update account details for ${editingCustomer.name}.`
@@ -640,12 +774,13 @@ export function CustomersPage() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => void handleConfirmDelete()}
         loading={deleting}
-        title="Delete Customer"
+        title="Remove Customer Account"
         description={
           deleteTarget
-            ? `Are you sure you want to delete ${deleteTarget.name} (${deleteTarget.company})? Any linked transactions will also be removed to preserve record integrity.`
+            ? `Are you sure you want to permanently remove ${deleteTarget.name} (${deleteTarget.company})? Any linked transactions will also be removed to preserve record integrity.`
             : ''
         }
+        confirmLabel="Confirm Removal"
       />
     </div>
   )

@@ -53,6 +53,18 @@ export function ToastContainer() {
                 </p>
               )}
             </div>
+            {toast.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  void toast.action?.onClick()
+                  removeToast(toast.id)
+                }}
+                className="shrink-0 cursor-pointer rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#635BFF] transition-colors hover:border-[#635BFF]/40 hover:bg-[#635BFF]/10"
+              >
+                {toast.action.label}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => removeToast(toast.id)}

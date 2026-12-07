@@ -51,7 +51,8 @@ html.dark .bg-\[\#F1F5F9\] {
 html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90,
-html.dark .focus\:bg-white:focus {
+html.dark .focus\:bg-white:focus,
+html.dark .focus-within\:bg-white:focus-within {
   background-color: #111827;
 }
 

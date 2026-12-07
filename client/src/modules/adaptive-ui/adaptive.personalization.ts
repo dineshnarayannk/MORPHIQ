@@ -44,6 +44,16 @@ export function applyPersonalizationToLayout(
     Boolean(preferences.savedDashboard) &&
     preferences.savedDashboard!.widgetOrder.length > 0
 
+  const defaultVisibleOrder = validatedBase.widgets
+    .filter((widget) => widget.visible)
+    .map((widget) => widget.id)
+  const preferredVisibleIds = preferences.preferredWidgets.filter((id) =>
+    isRegisteredWidgetId(id),
+  )
+  const hasCustomWidgetOrder =
+    preferredVisibleIds.length > 0 &&
+    preferredVisibleIds.some((id, idx) => defaultVisibleOrder[idx] !== id)
+
   const appliedNotes: string[] = []
 
   // Default dashboard mode: apply saved widget order, pinned, and hidden widgets
@@ -84,13 +94,13 @@ export function applyPersonalizationToLayout(
       },
     )
 
-    if (hasSavedDashboardOrder || pinnedSet.size > 0) {
+    if (hasSavedDashboardOrder || hasCustomWidgetOrder || pinnedSet.size > 0) {
       adjusted.sort((a, b) => {
         const aPinned = pinnedSet.has(a.id)
         const bPinned = pinnedSet.has(b.id)
         if (aPinned !== bPinned) return aPinned ? -1 : 1
 
-        if (hasSavedDashboardOrder) {
+        if (hasSavedDashboardOrder || hasCustomWidgetOrder) {
           const aPref = preferredOrderMap.get(a.id) ?? 999
           const bPref = preferredOrderMap.get(b.id) ?? 999
           if (aPref !== bPref) return aPref - bPref
@@ -107,6 +117,8 @@ export function applyPersonalizationToLayout(
     }
     if (hasSavedDashboardOrder) {
       appliedNotes.push('Saved dashboard arrangement restored')
+    } else if (hasCustomWidgetOrder) {
+      appliedNotes.push('Custom widget order applied')
     }
 
     const personalized = validateAdaptiveLayout({

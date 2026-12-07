@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Skeleton } from '@/components/common/Skeleton'
 import type { CustomerDistributionPoint } from '@/types'
@@ -11,18 +12,26 @@ const SEGMENT_COLORS: Record<CustomerDistributionPoint['segment'], string> = {
 type CustomerChartProps = {
   data: CustomerDistributionPoint[]
   loading?: boolean
+  headerAction?: ReactNode
 }
 
-export function CustomerChart({ data, loading = false }: CustomerChartProps) {
+export function CustomerChart({
+  data,
+  loading = false,
+  headerAction,
+}: CustomerChartProps) {
   return (
     <div className="flex h-full flex-col rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs">
-      <div className="mb-3">
-        <h3 className="text-base font-semibold text-[#111827]">
-          Customer Distribution
-        </h3>
-        <p className="mt-0.5 text-xs text-[#64748B]">
-          Breakdown across active customer segments
-        </p>
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-base font-semibold text-[#111827]">
+            Customer Distribution
+          </h3>
+          <p className="mt-0.5 text-xs text-[#64748B]">
+            Breakdown across active customer segments
+          </p>
+        </div>
+        {headerAction}
       </div>
 
       {loading ? (

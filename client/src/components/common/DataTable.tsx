@@ -27,6 +27,7 @@ type DataTableProps<T> = {
   emptyTitle?: string
   emptyDescription?: string
   compact?: boolean
+  onRowClick?: (row: T) => void
 }
 
 export function DataTable<T>({
@@ -44,6 +45,7 @@ export function DataTable<T>({
   emptyTitle = 'No matching records',
   emptyDescription = 'Try adjusting your search or filter criteria.',
   compact = false,
+  onRowClick,
 }: DataTableProps<T>) {
   return (
     <div className="rounded-xl border border-[#E5E7EB] bg-white shadow-xs">
@@ -114,7 +116,26 @@ export function DataTable<T>({
               {data.map((row) => (
                 <tr
                   key={getRowKey(row)}
-                  className="transition-colors hover:bg-[#EEF2FF]/75 dark:hover:bg-[#1E293B]"
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (event) => {
+                          if (
+                            event.target === event.currentTarget &&
+                            (event.key === 'Enter' || event.key === ' ')
+                          ) {
+                            event.preventDefault()
+                            onRowClick(row)
+                          }
+                        }
+                      : undefined
+                  }
+                  className={cn(
+                    'transition-colors hover:bg-[#EEF2FF]/75 dark:hover:bg-[#1E293B]',
+                    onRowClick &&
+                      'cursor-pointer focus-visible:bg-[#EEF2FF]/75 focus-visible:outline-none dark:focus-visible:bg-[#1E293B]',
+                  )}
                 >
                   {columns.map((column) => (
                     <td
